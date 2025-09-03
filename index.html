@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SK Team 92 — Crypto ↔ PKR Test Converter</title>
+  <meta name="description" content="Simple test tool to convert TRX/USDT deposits to PKR (and back). Ready for GitHub Pages." />
+  <!-- Tailwind via CDN for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* small polish */
+    .card { @apply bg-white/80 backdrop-blur rounded-2xl shadow-xl p-6; }
+    .label { @apply block text-sm font-semibold text-gray-700 mb-1; }
+    .input { @apply w-full rounded-xl border border-gray-200 px-4 py-2 outline-none focus:ring-2 focus:ring-indigo-500; }
+    .btn { @apply rounded-xl px-4 py-2 font-semibold shadow hover:shadow-md active:scale-[0.99]; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-teal-50 text-gray-900">
+  <header class="max-w-5xl mx-auto px-4 pt-8 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <img id="brandPreview" src="https://dummyimage.com/80x80/000/fff&text=SK" alt="SK Team 92" class="w-14 h-14 rounded-2xl shadow" />
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">SK Team 92</h1>
+        <p class="text-sm text-gray-500">Crypto (TRX/USDT) → PKR test converter • Client-side • GitHub Pages ready</p>
+      </div>
+    </div>
+    <a href="#" id="shareBtn" class="hidden sm:inline-block btn bg-indigo-600 text-white">Share</a>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pb-16">
+    <!-- Branding tools -->
+    <section class="card mb-6">
+      <h2 class="text-lg font-bold mb-3">Brand & Image</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label">Change title text</label>
+          <input id="brandText" class="input" value="SK Team 92" />
+        </div>
+        <div>
+          <label class="label">Logo / picture (upload)</label>
+          <input id="brandFile" class="input" type="file" accept="image/*" />
+          <p class="text-xs text-gray-500 mt-1">Optional – just for display on this page. No server upload.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rates -->
+    <section class="card mb-6">
+      <h2 class="text-lg font-bold mb-4">Set Conversion Rates</h2>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="label">1 TRX = USD</label>
+          <input id="rateTrxUsd" type="number" step="0.0001" class="input" value="0.12" />
+        </div>
+        <div>
+          <label class="label">1 USD = PKR</label>
+          <input id="rateUsdPkr" type="number" step="0.01" class="input" value="280" />
+        </div>
+        <div class="flex items-end gap-2">
+          <button id="saveRates" class="btn bg-indigo-600 text-white w-full">Save Rates</button>
+          <button id="resetRates" class="btn bg-gray-100">Reset</button>
+        </div>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">Example values only. Replace with your test rates. All math runs in the browser.</p>
+    </section>
+
+    <!-- Converters -->
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="card">
+        <h3 class="font-bold mb-3">Deposit TRX → PKR</h3>
+        <label class="label">Amount (TRX)</label>
+        <input id="amtTrx" type="number" step="0.0001" class="input mb-3" placeholder="e.g., 100" />
+        <button id="btnTrxToPkr" class="btn bg-emerald-600 text-white w-full">Convert to PKR</button>
+        <p id="outTrxToPkr" class="mt-3 text-sm"></p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">Deposit USDT/USD → PKR</h3>
+        <label class="label">Amount (USD)</label>
+        <input id="amtUsd" type="number" step="0.01" class="input mb-3" placeholder="e.g., 10" />
+        <button id="btnUsdToPkr" class="btn bg-emerald-600 text-white w-full">Convert to PKR</button>
+        <p id="outUsdToPkr" class="mt-3 text-sm"></p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">Withdraw PKR → TRX / USD</h3>
+        <label class="label">Amount (PKR)</label>
+        <input id="amtPkr" type="number" step="0.01" class="input mb-3" placeholder="e.g., 1000" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnPkrToTrx" class="btn bg-sky-600 text-white w-full">PKR → TRX</button>
+          <button id="btnPkrToUsd" class="btn bg-sky-600 text-white w-full">PKR → USD</button>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">A sample 1% fee is applied to withdrawals for demo.</p>
+        <p id="outPkrToX" class="mt-3 text-sm"></p>
+      </div>
+    </section>
+
+    <!-- About / Note -->
+    <section class="card mt-6">
+      <h2 class="text-lg font-bold mb-2">Notes</h2>
+      <ul class="list-disc pl-6 text-sm text-gray-700 space-y-1">
+        <li>This is a <strong>testing-only</strong> front-end demo. No blockchain or server calls.</li>
+        <li>All conversions are based on the two rates you set above.</li>
+        <li>Perfect for quick demos on GitHub Pages. Brand text shows "SK Team 92" by default.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-gray-500 pb-8">
+    © <span id="year"></span> SK Team 92 — demo tool
+  </footer>
+
+  <script>
+    // --- state ---
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n, d=2) => isFinite(n) ? Number(n).toFixed(d) : "-";
+
+    const state = {
+      trxUsd: parseFloat(localStorage.getItem('trxUsd') ?? '0.12'),
+      usdPkr: parseFloat(localStorage.getItem('usdPkr') ?? '280'),
+      feePct: 0.01,
+    };
+
+    function refreshInputs(){
+      $('rateTrxUsd').value = state.trxUsd;
+      $('rateUsdPkr').value = state.usdPkr;
+    }
+
+    function saveRates(){
+      const a = parseFloat($('rateTrxUsd').value);
+      const b = parseFloat($('rateUsdPkr').value);
+      if(a>0 && b>0){
+        state.trxUsd = a; state.usdPkr = b;
+        localStorage.setItem('trxUsd', a);
+        localStorage.setItem('usdPkr', b);
+        toast('Rates saved.');
+      } else {
+        toast('Please enter valid positive rates.');
+      }
+    }
+
+    function resetRates(){
+      state.trxUsd = 0.12; state.usdPkr = 280;
+      localStorage.removeItem('trxUsd');
+      localStorage.removeItem('usdPkr');
+      refreshInputs();
+      toast('Rates reset to example values.');
+    }
+
+    function trxToPkr(trx){ return trx * state.trxUsd * state.usdPkr; }
+    function usdToPkr(usd){ return usd * state.usdPkr; }
+    function pkrToTrx(pkr){ return pkr / (state.trxUsd * state.usdPkr); }
+    function pkrToUsd(pkr){ return pkr / state.usdPkr; }
+
+    // --- converters ---
+    $('btnTrxToPkr').addEventListener('click', ()=>{
+      const amt = parseFloat($('amtTrx').value);
+      if(!(amt>0)) return toast('Enter TRX amount');
+      const pkr = trxToPkr(amt);
+      $('outTrxToPkr').textContent = `${fmt(amt,4)} TRX ≈ PKR ${fmt(pkr,2)}`;
+    });
+
+    $('btnUsdToPkr').addEventListener('click', ()=>{
+      const amt = parseFloat($('amtUsd').value);
+      if(!(amt>0)) return toast('Enter USD amount');
+      const pkr = usdToPkr(amt);
+      $('outUsdToPkr').textContent = `${fmt(amt,2)} USD ≈ PKR ${fmt(pkr,2)}`;
+    });
+
+    $('btnPkrToTrx').addEventListener('click', ()=>{
+      const pkr = parseFloat($('amtPkr').value);
+      if(!(pkr>0)) return toast('Enter PKR amount');
+      const gross = pkr * (1 + state.feePct);
+      const trx = pkrToTrx(pkr);
+      $('outPkrToX').textContent = `Send ≈ ${fmt(trx,4)} TRX (1% fee applied → PKR ${fmt(gross,2)} deducted)`;
+    });
+
+    $('btnPkrToUsd').addEventListener('click', ()=>{
+      const pkr = parseFloat($('amtPkr').value);
+      if(!(pkr>0)) return toast('Enter PKR amount');
+      const gross = pkr * (1 + state.feePct);
+      const usd = pkrToUsd(pkr);
+      $('outPkrToX').textContent = `Send ≈ ${fmt(usd,2)} USD (1% fee applied → PKR ${fmt(gross,2)} deducted)`;
+    });
+
+    $('saveRates').addEventListener('click', saveRates);
+    $('resetRates').addEventListener('click', resetRates);
+
+    // brand edits
+    $('brandText').addEventListener('input', (e)=>{
+      document.title = e.target.value + ' — Crypto ↔ PKR Test Converter';
+      document.querySelector('h1').textContent = e.target.value;
+    });
+
+    $('brandFile').addEventListener('change', (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { $('brandPreview').src = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    // share button
+    $('shareBtn').addEventListener('click', async ()=>{
+      try{
+        await navigator.share({ title: document.title, text: 'SK Team 92 — Test Converter', url: location.href });
+      }catch(err){
+        toast('Sharing not supported in this browser.');
+      }
+    });
+
+    // tiny toast
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-black text-white text-sm px-4 py-2 rounded-xl shadow z-50';
+      document.body.appendChild(t);
+      setTimeout(()=> t.remove(), 1800);
+    }
+
+    // init
+    refreshInputs();
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
